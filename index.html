@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>水厂运维文档关键参数抽取与一致性校验</title>
+  <style>
+    :root { --ink:#172033; --muted:#5d6b82; --line:#dce4ef; --blue:#1f5f99; --soft:#f4f8fc; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:980px; margin:0 auto; padding:56px 24px 72px; }
+    .eyebrow { color:var(--blue); font-weight:700; letter-spacing:.08em; font-size:13px; text-transform:uppercase; }
+    h1 { margin:10px 0 12px; font-size:32px; line-height:1.35; font-weight:750; }
+    .subtitle { color:var(--muted); font-size:18px; margin:0 0 22px; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px 22px; color:var(--muted); font-size:14px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .meta b { color:var(--ink); font-weight:600; }
+    section { margin-top:38px; }
+    h2 { font-size:20px; margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+    p { margin:8px 0; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:#fff; }
+    .card h3 { margin:0 0 6px; font-size:16px; }
+    .card p { color:var(--muted); font-size:15px; margin:0; }
+    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+    .step { padding:7px 12px; border-radius:999px; background:var(--soft); border:1px solid var(--line); font-size:14px; }
+    .arrow { color:var(--blue); font-weight:700; }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+    th { background:var(--soft); color:var(--ink); }
+    .status { display:inline-block; padding:3px 10px; border-radius:999px; background:#e8f3ff; color:var(--blue); font-size:13px; font-weight:600; }
+    .note { background:#f8fafc; border-left:3px solid var(--blue); padding:12px 16px; color:var(--muted); }
+    footer { margin-top:44px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+    a { color:var(--blue); }
+    @media (max-width:700px) { main{padding:32px 18px 48px;} h1{font-size:26px;} .grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">本科毕业设计 · 开题阶段</div>
+  <h1>面向水厂运维文档的关键参数信息抽取与一致性校验系统设计与实现</h1>
+  <p class="subtitle">把同一设备参数从多份文档里找出来、对齐、比对，标出对不上的地方。</p>
+  <div class="meta">
+    <span><b>学生：</b>王金城</span>
+    <span><b>指导教师：</b>郭宇春</span>
+    <span><b>学院：</b>电子信息工程学院</span>
+    <span><b>专业：</b>通信工程</span>
+  </div>
+
+  <section>
+    <h2>研究背景</h2>
+    <p>水厂排泥运维涉及操作规程、设备参数表、交接班记录等多类文档。同一参数在不同文档中常出现别名、不同单位、不同工况和不同版本，人工核对慢且容易漏项。</p>
+    <p>本课题面向排泥运维场景，建设一个<strong>文档入库前的离线质量检查系统</strong>：不连接泵阀、PLC 或 SCADA，不输出控制指令，结果仅供人工核查。</p>
+  </section>
+
+  <section>
+    <h2>研究内容</h2>
+    <div class="grid">
+      <div class="card"><h3>信息抽取</h3><p>从 DOCX、XLSX 和文本中抽取参数名称、设备、数值、单位、工况、版本和原文证据，形成结构化参数事实。</p></div>
+      <div class="card"><h3>跨文档对齐</h3><p>用参数字典、别名、设备和单位换算，把不同文档中的同一参数对齐，避免漏配和误并。</p></div>
+      <div class="card"><h3>三值一致性校验</h3><p>结合数值容差、有效版本和工况，输出“一致、冲突、待确认”三种结果，并给出来源证据。</p></div>
+      <div class="card"><h3>可视化与复核</h3><p>提供文档导入、冲突清单、原文对照、人工复核和报告导出，形成可解释的检查闭环。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>技术路线</h2>
+    <div class="flow">
+      <span class="step">文档解析</span><span class="arrow">→</span>
+      <span class="step">事实抽取</span><span class="arrow">→</span>
+      <span class="step">跨文档对齐</span><span class="arrow">→</span>
+      <span class="step">三值校验</span><span class="arrow">→</span>
+      <span class="step">证据展示</span>
+    </div>
+    <p>采用<strong>“规则与词典基线 + 轻量级中文模型对比 + 确定性校验”</strong>路线：规则使用正则、词典和表格解析；模型在 Qwen3-0.6B 与 1.7B 中选择一种，按 JSON Schema 输出，不微调；单位换算、数值比较、版本和工况判断由 Python 代码完成。</p>
+  </section>
+
+  <section>
+    <h2>数据集与实验设计</h2>
+    <table>
+      <tr><th>项目</th><th>计划</th></tr>
+      <tr><td>文档规模</td><td>15～20 份脱敏或模拟文档：操作规程、设备参数表、交接班记录</td></tr>
+      <tr><td>参数规模</td><td>8～12 类参数、约 40 项参数实例、100～150 条标注事实</td></tr>
+      <tr><td>独立测试集</td><td>30～50 条，覆盖 S1～S7：同义、单位、数值、工况、版本、缺失、不同设备负例</td></tr>
+      <tr><td>实验</td><td>抽取对比、对齐对比、校验场景、系统功能四组实验，并完成至少一组消融</td></tr>
+    </table>
+    <p class="note">数据仅在授权范围内使用，优先采用模拟或脱敏文档，不上传公共云。</p>
+  </section>
+
+  <section>
+    <h2>当前进展</h2>
+    <p><span class="status">开题阶段</span></p>
+    <p>已完成课题任务拆解，明确了系统边界、参数字段和“规则基线 + 模型对比 + 确定性校验”的总体路线；正在准备最小可运行示例和参数 Schema。</p>
+  </section>
+
+  <section>
+    <h2>下一步计划</h2>
+    <p>1. 完成文献调研，确定 8～12 类参数的 Schema、别名、单位和容差规则。</p>
+    <p>2. 整理 15～20 份模拟/脱敏文档，完成事实标注和独立测试集划分。</p>
+    <p>3. 实现 DOCX/XLSX/文本解析、规则词典基线和三值校验。</p>
+    <p>4. 接入 Qwen3 小模型做抽取对比，完成 Streamlit 系统和四组实验。</p>
+  </section>
+
+  <footer>
+    <p>代码与资料：<a href="https://github.com/Jingcheng-wang-hash">github.com/Jingcheng-wang-hash</a></p>
+    <p>北京交通大学 · 电子信息工程学院 · 2026—2027 学年本科毕业设计</p>
+  </footer>
+</main>
+</body>
+</html>
