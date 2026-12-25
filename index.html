@@ -3,107 +3,516 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>水厂运维文档关键参数抽取与一致性校验</title>
+  <meta name="description" content="面向水厂运维文档的关键参数信息抽取与一致性校验系统——本科毕业设计开题展示">
+  <meta name="author" content="王金城">
+  <title>水厂运维文档 · 关键参数抽取与一致性校验</title>
   <style>
-    :root { --ink:#172033; --muted:#5d6b82; --line:#dce4ef; --blue:#1f5f99; --soft:#f4f8fc; }
-    * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:#fff; font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; }
-    main { max-width:980px; margin:0 auto; padding:56px 24px 72px; }
-    .eyebrow { color:var(--blue); font-weight:700; letter-spacing:.08em; font-size:13px; text-transform:uppercase; }
-    h1 { margin:10px 0 12px; font-size:32px; line-height:1.35; font-weight:750; }
-    .subtitle { color:var(--muted); font-size:18px; margin:0 0 22px; }
-    .meta { display:flex; flex-wrap:wrap; gap:8px 22px; color:var(--muted); font-size:14px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
-    .meta b { color:var(--ink); font-weight:600; }
-    section { margin-top:38px; }
-    h2 { font-size:20px; margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
-    p { margin:8px 0; }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:#fff; }
-    .card h3 { margin:0 0 6px; font-size:16px; }
-    .card p { color:var(--muted); font-size:15px; margin:0; }
-    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
-    .step { padding:7px 12px; border-radius:999px; background:var(--soft); border:1px solid var(--line); font-size:14px; }
-    .arrow { color:var(--blue); font-weight:700; }
-    table { width:100%; border-collapse:collapse; font-size:15px; }
-    th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
-    th { background:var(--soft); color:var(--ink); }
-    .status { display:inline-block; padding:3px 10px; border-radius:999px; background:#e8f3ff; color:var(--blue); font-size:13px; font-weight:600; }
-    .note { background:#f8fafc; border-left:3px solid var(--blue); padding:12px 16px; color:var(--muted); }
-    footer { margin-top:44px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
-    a { color:var(--blue); }
-    @media (max-width:700px) { main{padding:32px 18px 48px;} h1{font-size:26px;} .grid{grid-template-columns:1fr;} }
+    :root {
+      --ink: #142033;
+      --muted: #5d6a7d;
+      --faint: #8792a3;
+      --line: #dfe6ef;
+      --line-dark: #c8d2df;
+      --paper: #ffffff;
+      --wash: #f5f8fb;
+      --blue: #1d5b91;
+      --blue-soft: #e8f2fb;
+      --green: #17745c;
+      --green-soft: #e8f5f0;
+      --amber: #9a5a12;
+      --amber-soft: #fff4e3;
+      --red: #a13a31;
+      --red-soft: #fcebe8;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.8 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    #top, section { scroll-margin-top: 76px; }
+
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      color: var(--ink);
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--blue); text-decoration: none; }
+
+    .hero {
+      padding: 64px 24px 0;
+      background:
+        radial-gradient(900px 300px at 50% -10%, rgba(50, 121, 178, .12), transparent 70%),
+        linear-gradient(180deg, #f8fbfe 0%, #fff 72%);
+    }
+    .hero-inner { max-width: 920px; margin: 0 auto; text-align: center; }
+    .kicker {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: -.015em;
+    }
+    h1 span { color: var(--blue); }
+    .tagline {
+      max-width: 760px;
+      margin: 20px auto 22px;
+      color: #405069;
+      font-size: 20px;
+      line-height: 1.65;
+    }
+    .authors {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 4px 26px;
+      margin-top: 8px;
+      font-size: 18px;
+    }
+    .authors a { color: var(--ink); border-bottom: 1px solid var(--line-dark); }
+    .authors a:hover { text-decoration: none; border-color: var(--blue); color: var(--blue); }
+    .affiliation { margin-top: 8px; color: var(--muted); font-size: 15px; }
+    .affiliation span { color: var(--faint); padding: 0 5px; }
+
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 34px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border: 1px solid var(--line-dark);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(20, 32, 51, .04);
+      transition: .16s ease;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+
+    .teaser { max-width: 1120px; margin: 0 auto; padding: 0 20px 18px; }
+    .window {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(23, 49, 79, .16), 0 3px 10px rgba(23, 49, 79, .05);
+    }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f9fc;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #d7dee8; display: block; }
+    .dots i:first-child { background: #efc3bd; }
+    .dots i:nth-child(2) { background: #efd8ac; }
+    .dots i:nth-child(3) { background: #b8decb; }
+    .window-title { flex: 1; color: #68758a; }
+    .offline { padding: 1px 8px; border: 1px solid #cfe1d8; border-radius: 999px; color: var(--green); background: var(--green-soft); font-weight: 600; }
+    .window-body {
+      display: grid;
+      grid-template-columns: 1.05fr auto 1fr auto 1.28fr;
+      align-items: stretch;
+      gap: 14px;
+      padding: 22px;
+      background: linear-gradient(135deg, #fbfdff 0%, #f5f9fb 55%, #f2f8f6 100%);
+    }
+    .col { min-width: 0; }
+    .col-label { color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .12em; margin-bottom: 10px; }
+    .doc-chip {
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .doc-chip.green { border-left-color: #3a8f77; }
+    .doc-chip.amber { border-left-color: #c38a36; }
+    .doc-note { color: var(--faint); font-size: 11px; line-height: 1.6; margin-top: 10px; }
+    .arrow { align-self: center; color: #9eb1c3; font-size: 22px; font-weight: 300; }
+    .fact {
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #e7edf4;
+      font-size: 12px;
+      color: #33445d;
+    }
+    .tag { display: inline-block; min-width: 34px; margin-right: 5px; color: var(--faint); font-size: 10px; }
+    .result-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 8px;
+      margin-bottom: 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+    .status { display: inline-block; min-width: 44px; padding: 2px 7px; border-radius: 999px; text-align: center; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .status.conflict { color: var(--red); background: var(--red-soft); }
+    .status.ok { color: var(--green); background: var(--green-soft); }
+    .status.pending { color: var(--amber); background: var(--amber-soft); }
+    .result-row b { display: block; font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .result-row small { display: block; color: var(--faint); font-size: 10px; line-height: 1.45; margin-top: 2px; }
+    .evidence { margin-top: 10px; padding: 8px 9px; border-left: 2px solid #b9cbdc; background: rgba(255,255,255,.7); color: #65758b; font-size: 10px; line-height: 1.55; }
+    .caption { text-align: center; color: var(--faint); font-size: 12px; margin: 12px auto 0; }
+
+    main { max-width: var(--max); margin: 0 auto; padding: 30px 24px 50px; }
+    section { padding-top: 34px; }
+    h2 {
+      margin: 0 0 20px;
+      text-align: center;
+      font-family: Georgia, "Songti SC", "SimSun", serif;
+      font-size: clamp(28px, 3.6vw, 38px);
+      line-height: 1.25;
+      font-weight: 500;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.4; }
+    p { margin: 0 0 14px; }
+    .lead { max-width: 860px; margin: 0 auto 16px; text-align: center; color: #35465e; font-size: 18px; line-height: 1.75; }
+    .body-copy { max-width: 850px; margin-left: auto; margin-right: auto; color: #405069; }
+    .body-copy p { text-align: justify; }
+
+    .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0 20px; }
+    .pipe-step { border: 1px solid var(--line); border-radius: 10px; padding: 20px 18px 18px; background: #fff; }
+    .num { color: var(--blue); font-family: Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: .08em; }
+    .pipe-step p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0; }
+    .rule-note { padding: 16px 20px; border-left: 3px solid var(--blue); background: var(--wash); color: #405069; border-radius: 0 8px 8px 0; max-width: 900px; margin: 18px auto; font-size: 15px; }
+    .rule-note strong { color: var(--ink); }
+
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+    .stat { border: 1px solid var(--line); border-radius: 10px; text-align: center; padding: 18px 12px 14px; background: #fff; }
+    .stat strong { display: block; color: var(--blue); font-family: Georgia, "Songti SC", serif; font-size: 34px; line-height: 1.2; font-weight: 500; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin: 12px 0; }
+    .chip { padding: 4px 10px; border: 1px solid #d9e5f1; border-radius: 999px; background: #f7fbff; color: #3d5d7d; font-size: 12px; }
+    .table-wrap { max-width: 860px; margin: 18px auto; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    td strong { color: var(--ink); }
+
+    .three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
+    .tone { border: 1px solid var(--line); border-top: 3px solid var(--line-dark); border-radius: 10px; padding: 18px; background: #fff; }
+    .tone h3 { display: flex; align-items: center; gap: 8px; }
+    .tone p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0; }
+    .tone.ok { border-top-color: #72b19d; }
+    .tone.conflict { border-top-color: #d69a92; }
+    .tone.pending { border-top-color: #d7b16e; }
+    .tone small { display: inline-block; color: var(--faint); margin-top: 8px; font-size: 12px; }
+
+    .timeline { max-width: 880px; margin: 22px auto 0; border-left: 1px solid var(--line-dark); padding-left: 22px; }
+    .phase { position: relative; padding: 0 0 18px 4px; }
+    .phase::before { content: ""; position: absolute; left: -28px; top: 7px; width: 11px; height: 11px; border: 2px solid #98aabd; border-radius: 50%; background: #fff; }
+    .phase.current::before { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 4px #e8f2fb; }
+    .phase strong { font-size: 15px; }
+    .phase span.time { display: inline-block; margin-left: 10px; color: var(--faint); font-size: 12px; }
+    .phase p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    .phase-tag { display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 11px; font-weight: 700; }
+
+    .bibbox { max-width: 780px; margin: 0 auto; position: relative; }
+    pre.bib { margin: 0; padding: 20px 20px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; color: #405069; font: 13px/1.7 Consolas, "SFMono-Regular", Menlo, monospace; overflow-x: auto; }
+    .copy-btn { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border: 1px solid var(--line-dark); border-radius: 6px; background: #fff; color: var(--muted); font-size: 11px; cursor: pointer; }
+    .copy-btn:hover { color: var(--blue); border-color: var(--blue); }
+
+    footer { margin-top: 40px; padding: 24px 24px 36px; border-top: 1px solid var(--line); text-align: center; color: var(--faint); font-size: 12px; }
+    footer p { margin: 6px 0; }
+    footer a { color: var(--muted); }
+
+    @media (max-width: 850px) {
+      .hero { padding-top: 44px; }
+      .window-body { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
+      .arrow { display: none; }
+      .window-body .col { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: rgba(255,255,255,.65); }
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .stat-row { grid-template-columns: repeat(2, 1fr); }
+      .three-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 4px 12px; font-size: 12px; }
+      .brand { font-size: 16px; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding-left: 16px; padding-right: 16px; }
+      .hero-inner .tagline { font-size: 17px; }
+      .authors { font-size: 15px; gap: 2px 12px; }
+      .buttons { gap: 6px; }
+      .btn { padding: 6px 11px; font-size: 12px; }
+      main { padding-left: 16px; padding-right: 16px; }
+      .pipeline { grid-template-columns: 1fr; }
+      .stat strong { font-size: 28px; }
+      .nav-inner { padding: 10px 14px; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <div class="eyebrow">本科毕业设计 · 开题阶段</div>
-  <h1>面向水厂运维文档的关键参数信息抽取与一致性校验系统设计与实现</h1>
-  <p class="subtitle">把同一设备参数从多份文档里找出来、对齐、比对，标出对不上的地方。</p>
-  <div class="meta">
-    <span><b>学生：</b>王金城</span>
-    <span><b>指导教师：</b>郭宇春</span>
-    <span><b>学院：</b>电子信息工程学院</span>
-    <span><b>专业：</b>通信工程</span>
+  <nav class="topnav" aria-label="页面导航">
+    <div class="nav-inner">
+      <a class="brand" href="#top">王金城 · 毕业设计</a>
+      <div class="nav-links">
+        <a href="#abstract">摘要</a>
+        <a href="#method">方法</a>
+        <a href="#dataset">数据</a>
+        <a href="#validation">校验</a>
+        <a href="#progress">进度</a>
+        <a href="https://github.com/Jingcheng-wang-hash" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="kicker">本科毕业设计 · 开题展示</div>
+      <h1>水厂运维文档<br><span>关键参数抽取与一致性校验</span></h1>
+      <p class="tagline">把同一参数从多份文档里找出来、对齐、比对，标出对不上的地方。</p>
+      <div class="authors">
+        <div><a href="https://github.com/Jingcheng-wang-hash" target="_blank" rel="noopener">王金城</a></div>
+        <div>指导教师：郭宇春</div>
+      </div>
+      <div class="affiliation">北京交通大学<span>·</span>电子信息工程学院<span>·</span>通信工程</div>
+      <div class="buttons">
+        <a class="btn" href="https://github.com/Jingcheng-wang-hash" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="#method">研究方案</a>
+        <a class="btn" href="#dataset">数据集</a>
+        <a class="btn" href="#progress">进度安排</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="teaser">
+    <div class="window" role="img" aria-label="水厂运维文档一致性校验系统概念示意">
+      <div class="window-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="window-title">水厂运维文档 · 一致性校验</div>
+        <span class="offline">离线检查</span>
+      </div>
+      <div class="window-body">
+        <div class="col">
+          <div class="col-label">输入文档</div>
+          <div class="doc-chip">排泥操作规程.docx</div>
+          <div class="doc-chip green">设备参数表.xlsx</div>
+          <div class="doc-chip amber">交接班记录.docx</div>
+          <div class="doc-note">保留段落 / 表格行 / 原文证据</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="col">
+          <div class="col-label">抽取到的事实</div>
+          <div class="fact"><span class="tag">设备</span>2号排泥泵</div>
+          <div class="fact"><span class="tag">参数</span>排泥周期</div>
+          <div class="fact"><span class="tag">数值</span>32 min</div>
+          <div class="fact"><span class="tag">工况</span>正常</div>
+          <div class="fact"><span class="tag">版本</span>V1.1</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="col">
+          <div class="col-label">校验结果</div>
+          <div class="result-row"><span class="status conflict">冲突</span><div><b>排泥周期</b><small>32 / 32 / 35 min · 超出容差</small></div></div>
+          <div class="result-row"><span class="status ok">一致</span><div><b>排泥阀开度</b><small>50 / 50 % · 在容差内</small></div></div>
+          <div class="result-row"><span class="status pending">待确认</span><div><b>高浊度工况</b><small>只有一个来源</small></div></div>
+          <div class="evidence">“正常工况下，2号排泥泵排泥周期设定值为 32 min。”</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">系统概念示意 · 使用模拟文档与演示数值，仅用于说明流程</p>
   </div>
 
-  <section>
-    <h2>研究背景</h2>
-    <p>水厂排泥运维涉及操作规程、设备参数表、交接班记录等多类文档。同一参数在不同文档中常出现别名、不同单位、不同工况和不同版本，人工核对慢且容易漏项。</p>
-    <p>本课题面向排泥运维场景，建设一个<strong>文档入库前的离线质量检查系统</strong>：不连接泵阀、PLC 或 SCADA，不输出控制指令，结果仅供人工核查。</p>
-  </section>
+  <main>
+    <section id="abstract">
+      <h2>摘要</h2>
+      <p class="lead">面向水厂排泥运维场景的离线文档质量检查系统：把文档中的关键参数变成可比较、可追责的事实。</p>
+      <div class="body-copy">
+        <p>水厂排泥运维涉及操作规程、设备参数表、交接班记录等多类文档。同一参数在不同文档中常有别名，单位和工况可能不同；版本更新后还可能同时存在多个数值。人工核对慢、容易漏项，也难以追溯“这个结论来自哪一句原文”。</p>
+        <p>本课题研究关键参数的信息抽取与一致性校验：从 DOCX、XLSX 和文本中抽出参数名称、设备、数值、单位、工况、版本与原文证据；用参数字典、别名和单位换算完成跨文档对齐；再按容差、有效版本和工况做确定性校验，输出“一致 / 冲突 / 待确认”三值结果。</p>
+        <p>系统定位为文档入库前的质量检查，<strong>不连接泵阀、PLC 或 SCADA，不输出控制指令</strong>，结果仅供人工复核。技术路线采用“规则与词典基线 + 轻量级中文模型对比 + 确定性校验”，不追求新模型，重点验证混合路线在工业文本上的可行性。</p>
+      </div>
+    </section>
 
-  <section>
-    <h2>研究内容</h2>
-    <div class="grid">
-      <div class="card"><h3>信息抽取</h3><p>从 DOCX、XLSX 和文本中抽取参数名称、设备、数值、单位、工况、版本和原文证据，形成结构化参数事实。</p></div>
-      <div class="card"><h3>跨文档对齐</h3><p>用参数字典、别名、设备和单位换算，把不同文档中的同一参数对齐，避免漏配和误并。</p></div>
-      <div class="card"><h3>三值一致性校验</h3><p>结合数值容差、有效版本和工况，输出“一致、冲突、待确认”三种结果，并给出来源证据。</p></div>
-      <div class="card"><h3>可视化与复核</h3><p>提供文档导入、冲突清单、原文对照、人工复核和报告导出，形成可解释的检查闭环。</p></div>
-    </div>
-  </section>
+    <section id="method">
+      <h2>方法</h2>
+      <p class="lead">模型负责找候选，规则负责做判断，证据负责让人信服。</p>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="num">01</div>
+          <h3>文档解析</h3>
+          <p>用 python-docx、openpyxl 读取段落、表格和单元格，保留文档名、段落号或表行号，形成可定位的文本块。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="num">02</div>
+          <h3>事实抽取</h3>
+          <p>正则、词典和别名规则先建立基线；Qwen3-0.6B/1.7B 按 JSON Schema 输出结构化事实，作为对比实验，不做微调。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="num">03</div>
+          <h3>跨文档对齐</h3>
+          <p>把参数名、设备、工况和版本作为联合约束；别名用词典和模糊匹配，单位换算到 Schema 标准单位后再比较。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="num">04</div>
+          <h3>三值校验</h3>
+          <p>Python 执行容差表、限值规则、区间比较、版本选择和必填检查；信息不足时输出“待确认”，不替人下结论。</p>
+        </div>
+      </div>
+      <div class="rule-note"><strong>边界：</strong>模型只提供抽取候选；单位换算、数值比较、版本和工况判断全部由确定性代码完成。测试集冻结后，不再用于调整规则或提示词。</div>
+    </section>
 
-  <section>
-    <h2>技术路线</h2>
-    <div class="flow">
-      <span class="step">文档解析</span><span class="arrow">→</span>
-      <span class="step">事实抽取</span><span class="arrow">→</span>
-      <span class="step">跨文档对齐</span><span class="arrow">→</span>
-      <span class="step">三值校验</span><span class="arrow">→</span>
-      <span class="step">证据展示</span>
-    </div>
-    <p>采用<strong>“规则与词典基线 + 轻量级中文模型对比 + 确定性校验”</strong>路线：规则使用正则、词典和表格解析；模型在 Qwen3-0.6B 与 1.7B 中选择一种，按 JSON Schema 输出，不微调；单位换算、数值比较、版本和工况判断由 Python 代码完成。</p>
-  </section>
+    <section id="dataset">
+      <h2>数据集与评测</h2>
+      <div class="stat-row">
+        <div class="stat"><strong>15–20</strong><span>份脱敏 / 模拟文档</span></div>
+        <div class="stat"><strong>8–12</strong><span>类关键参数</span></div>
+        <div class="stat"><strong>100–150</strong><span>条标注事实</span></div>
+        <div class="stat"><strong>30–50</strong><span>条独立测试集</span></div>
+      </div>
+      <p class="lead">小规模、可解释、可复核：先保证规则基线和校验引擎独立运行，再接入轻量模型做对比。</p>
+      <div class="chips" aria-label="测试场景">
+        <span class="chip">S1 同义表达</span>
+        <span class="chip">S2 单位变化</span>
+        <span class="chip">S3 数值差异</span>
+        <span class="chip">S4 工况差异</span>
+        <span class="chip">S5 版本变化</span>
+        <span class="chip">S6 必填缺失</span>
+        <span class="chip">S7 不同设备负例</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>数据对象</th><th>计划</th></tr>
+          <tr><td><strong>文档</strong></td><td>操作规程、设备参数表、交接班记录；脱敏或模拟，授权范围内使用</td></tr>
+          <tr><td><strong>标注</strong></td><td>参数名称、别名、设备、数值/区间、单位、工况、版本、生效日期、事实类型、原文证据</td></tr>
+          <tr><td><strong>实验</strong></td><td>抽取对比、对齐对比、校验场景、系统功能四组实验，并完成至少一组消融</td></tr>
+        </table>
+      </div>
+    </section>
 
-  <section>
-    <h2>数据集与实验设计</h2>
-    <table>
-      <tr><th>项目</th><th>计划</th></tr>
-      <tr><td>文档规模</td><td>15～20 份脱敏或模拟文档：操作规程、设备参数表、交接班记录</td></tr>
-      <tr><td>参数规模</td><td>8～12 类参数、约 40 项参数实例、100～150 条标注事实</td></tr>
-      <tr><td>独立测试集</td><td>30～50 条，覆盖 S1～S7：同义、单位、数值、工况、版本、缺失、不同设备负例</td></tr>
-      <tr><td>实验</td><td>抽取对比、对齐对比、校验场景、系统功能四组实验，并完成至少一组消融</td></tr>
-    </table>
-    <p class="note">数据仅在授权范围内使用，优先采用模拟或脱敏文档，不上传公共云。</p>
-  </section>
+    <section id="validation">
+      <h2>三值校验</h2>
+      <p class="lead">数值不同，不一定冲突；信息不足，也不要强行下结论。</p>
+      <div class="three-grid">
+        <div class="tone ok">
+          <h3>一致</h3>
+          <p>在容差内、范围相同或经单位换算后相等。比如 50% 与 50%：差值在容差内。</p>
+          <small>输出：一致 · 保留来源</small>
+        </div>
+        <div class="tone conflict">
+          <h3>冲突</h3>
+          <p>同一参数、设备、工况和有效版本下，差值超出容差，或限值不同。需人工核查原文。</p>
+          <small>示例：32 / 32 / 35 min，超出容差 2 min</small>
+        </div>
+        <div class="tone pending">
+          <h3>待确认</h3>
+          <p>只有一个来源、工况未知、版本缺失，或区间部分重叠。系统不自动仲裁哪份文档正确。</p>
+          <small>输出：待确认 · 列出缺失条件</small>
+        </div>
+      </div>
+      <div class="rule-note"><strong>规则表：</strong>限值不设容差；设定值允许小偏差；范围比较区间；观测值不与设定值直接比较；不同工况不判冲突；版本按生效日期选择有效版本。</div>
+    </section>
 
-  <section>
-    <h2>当前进展</h2>
-    <p><span class="status">开题阶段</span></p>
-    <p>已完成课题任务拆解，明确了系统边界、参数字段和“规则基线 + 模型对比 + 确定性校验”的总体路线；正在准备最小可运行示例和参数 Schema。</p>
-  </section>
+    <section id="progress">
+      <h2>进度安排</h2>
+      <div class="timeline">
+        <div class="phase current">
+          <strong>开题与方案设计</strong><span class="time">2026.11–2026.12</span><span class="phase-tag">当前阶段</span>
+          <p>明确系统边界、参数 Schema、技术路线与实验方案；完成开题报告。</p>
+        </div>
+        <div class="phase">
+          <strong>数据收集与标注</strong><span class="time">2027.1</span>
+          <p>整理 15–20 份文档，建立开发集与独立测试集，冻结测试集。</p>
+        </div>
+        <div class="phase">
+          <strong>规则基线 + 模型对比</strong><span class="time">2027.2–2027.3</span>
+          <p>实现解析与规则词典抽取；接入 Qwen3 小模型，按 JSON Schema 做对比。</p>
+        </div>
+        <div class="phase">
+          <strong>校验引擎 + 系统 + 实验</strong><span class="time">2027.3–2027.4</span>
+          <p>完成对齐、三值校验、Streamlit 界面和四组实验。</p>
+        </div>
+        <div class="phase">
+          <strong>论文与答辩</strong><span class="time">2027.4–2027.5</span>
+          <p>完成论文撰写、修改、答辩材料与系统演示。</p>
+        </div>
+      </div>
+    </section>
 
-  <section>
-    <h2>下一步计划</h2>
-    <p>1. 完成文献调研，确定 8～12 类参数的 Schema、别名、单位和容差规则。</p>
-    <p>2. 整理 15～20 份模拟/脱敏文档，完成事实标注和独立测试集划分。</p>
-    <p>3. 实现 DOCX/XLSX/文本解析、规则词典基线和三值校验。</p>
-    <p>4. 接入 Qwen3 小模型做抽取对比，完成 Streamlit 系统和四组实验。</p>
-  </section>
+    <section id="bibtex">
+      <h2>项目信息</h2>
+      <div class="bibbox">
+        <pre class="bib" id="bibtex">@misc{wang2026waterplant,
+  author    = {Wang, Jincheng},
+  title     = {面向水厂运维文档的关键参数信息提取与一致性校验系统设计与实现},
+  year      = {2026},
+  note      = {北京交通大学本科毕业设计开题报告；指导教师：郭宇春},
+  url       = {https://Jingcheng-wang-hash.github.io/}
+}</pre>
+        <button class="copy-btn" type="button" onclick="copyBib()">复制</button>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>代码与资料：<a href="https://github.com/Jingcheng-wang-hash">github.com/Jingcheng-wang-hash</a></p>
-    <p>北京交通大学 · 电子信息工程学院 · 2026—2027 学年本科毕业设计</p>
+    <p>王金城 · 北京交通大学 电子信息工程学院 · 指导教师：郭宇春</p>
+    <p><a href="https://github.com/Jingcheng-wang-hash" target="_blank" rel="noopener">GitHub</a> · 本科毕业设计 · 2026–2027</p>
+    <p>页面风格参考 <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>（CC BY-SA 4.0）与 <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>。</p>
   </footer>
-</main>
+
+  <script>
+    function copyBib() {
+      var text = document.getElementById('bibtex').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var b = document.querySelector('.copy-btn');
+          b.textContent = '已复制';
+          setTimeout(function(){ b.textContent = '复制'; }, 1500);
+        });
+      }
+    }
+  </script>
 </body>
 </html>
